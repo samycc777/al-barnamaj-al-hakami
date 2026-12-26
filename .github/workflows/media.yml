@@ -1,0 +1,20 @@
+name: Import lessons
+on:
+  push:
+    branches: [import-lessons]
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python3 import_lessons.py
+      - run: |
+          git config user.name "Site publisher"
+          git config user.email "publisher@users.noreply.github.com"
+          git add books audio index.html
+          git commit -m 'Host verified lesson recordings and commentary PDFs'
+          git push origin HEAD:hosted
